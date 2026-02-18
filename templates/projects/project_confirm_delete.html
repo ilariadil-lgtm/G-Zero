@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="row justify-content-center fade-in">
+        <div class="col-md-6 col-lg-5 col-xl-4">
+            <div class="glass-panel p-5 text-center position-relative overflow-hidden"
+                style="border-color: #ef4444; box-shadow: 0 0 30px rgba(239, 68, 68, 0.2);">
+
+                <!-- Background Glow -->
+                <div class="position-absolute top-50 start-50 translate-middle"
+                    style="width: 150px; height: 150px; background: #ef4444; filter: blur(100px); opacity: 0.2; border-radius: 50%;">
+                </div>
+
+                <div class="position-relative" style="z-index: 2;">
+                    <div class="mb-4 d-inline-flex align-items-center justify-content-center rounded-circle"
+                        style="width: 80px; height: 80px; background: rgba(239, 68, 68, 0.1); border: 2px solid rgba(239, 68, 68, 0.3);">
+                        <i class="fas fa-exclamation-triangle text-danger display-5"></i>
+                    </div>
+
+                    <h3 class="mb-3 text-white">Attenzione!</h3>
+                    <p class="text-secondary mb-4">
+                        Stai per eliminare definitivamente il progetto <br>
+                        <strong class="text-white fs-5 d-block my-2">"{{ object.title }}"</strong>
+                        Questa azione è irreversibile e tutti i dati associati verranno persi.
+                    </p>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-3">
+                            <button type="submit"
+                                class="btn btn-danger py-3 fw-bold d-flex align-items-center justify-content-center gap-2">
+                                <i class="fas fa-trash-alt"></i>
+                                <span>Sì, Elimina Definitivamente</span>
+                            </button>
+                            <a href="{% url 'projects:project_list' %}" class="btn btn-outline-secondary py-2">
+                                Annulla
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

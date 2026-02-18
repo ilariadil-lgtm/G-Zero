@@ -1,0 +1,493 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G-ZERO</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            /* Liquid Glass Theme */
+            --bg-dark: #050511;
+            /* Deepest Black/Blue */
+            --bg-gradient: radial-gradient(circle at 20% 20%, #1a1a40 0%, #050511 100%);
+
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-highlight: rgba(255, 255, 255, 0.08);
+
+            --neon-cyan: #00f2ff;
+            --neon-purple: #bd00ff;
+            --neon-blue: #0066ff;
+
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+
+            --sidebar-width: 260px;
+        }
+
+        body {
+            background: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(189, 0, 255, 0.08) 0%, transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(0, 242, 255, 0.08) 0%, transparent 25%);
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Liquid Glass Card */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-top: 1px solid var(--glass-highlight);
+            border-left: 1px solid var(--glass-highlight);
+            border-radius: 20px;
+            box-shadow:
+                0 4px 24px -1px rgba(0, 0, 0, 0.2),
+                inset 0 0 20px rgba(255, 255, 255, 0.02);
+            transition: all 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            box-shadow:
+                0 8px 32px -1px rgba(0, 0, 0, 0.3),
+                inset 0 0 20px rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 2rem;
+            background: rgba(5, 5, 17, 0.3);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.03);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 0.5rem;
+            border: 1px solid transparent;
+        }
+
+        .nav-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(90deg, rgba(0, 242, 255, 0.1) 0%, transparent 100%);
+            border: 1px solid rgba(0, 242, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.1);
+            color: var(--neon-cyan);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: var(--neon-cyan);
+            box-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 2rem 3rem;
+            min-height: 100vh;
+        }
+
+        /* Typography & Utilities */
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-weight: 600;
+            background: linear-gradient(to bottom, #fff, rgba(255, 255, 255, 0.8));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .text-primary {
+            color: #fff !important;
+        }
+
+        .text-secondary {
+            color: rgba(255, 255, 255, 0.5) !important;
+        }
+
+        .text-cyan {
+            color: var(--neon-cyan) !important;
+            text-shadow: 0 0 10px rgba(0, 242, 255, 0.3);
+        }
+
+        .text-purple {
+            color: var(--neon-purple) !important;
+            text-shadow: 0 0 10px rgba(189, 0, 255, 0.3);
+        }
+
+        .form-control:focus {
+            background-color: transparent !important;
+            border-color: var(--neon-cyan) !important;
+            box-shadow: 0 0 10px rgba(0, 242, 255, 0.2) !important;
+            color: white !important;
+        }
+
+        .form-control {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+            border-color: rgba(255, 255, 255, 0.1) !important;
+            color: white !important;
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.5) !important;
+        }
+
+        /* Form Controls Overrides */
+        .form-control,
+        .form-select {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            color: #fff !important;
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            backdrop-filter: blur(5px);
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.5) !important;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background: rgba(255, 255, 255, 0.15) !important;
+            border-color: var(--neon-cyan) !important;
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.2) !important;
+            color: #fff !important;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: transparent;
+            border: 1px solid var(--text-secondary);
+            color: #fff;
+            backdrop-filter: blur(4px);
+            border-radius: 12px;
+            padding: 0.5rem 1.5rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-primary:hover {
+            border-color: var(--neon-cyan);
+            background: rgba(0, 242, 255, 0.1);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        /* Badges */
+        .badge {
+            font-weight: 500;
+            padding: 0.5em 1em;
+            letter-spacing: 0.5px;
+        }
+
+        /* Mobile Sidebar Toggle */
+        .sidebar-toggle {
+            display: none;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        /* Overlay */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+            opacity: 1;
+        }
+
+        @media (max-width: 991.98px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease-in-out;
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1.5rem;
+            }
+
+            .sidebar-toggle {
+                display: block;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="mb-5 px-2 d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-3">
+                <div class="d-flex align-items-center justify-content-center fw-bold"
+                    style="font-size: 2.2rem; background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple)); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 8px rgba(0,242,255,0.3));">
+                    F
+                </div>
+                <h4 class="m-0" style="font-size: 1.5rem; letter-spacing: 1px; padding-top: 5px;">Freelens </h4>
+            </div>
+            <button class="btn-close btn-close-white d-lg-none" id="sidebarClose"></button>
+        </div>
+
+        <div class="d-flex flex-column gap-1 flex-grow-1">
+            <a href="{% url 'core:dashboard' %}" class="nav-link {% if request.path == '/' %}active{% endif %}">
+                <i class="fas fa-th-large"></i> Dashboard
+            </a>
+            <a href="{% url 'projects:project_list' %}"
+                class="nav-link {% if 'projects' in request.path and 'timelogs' not in request.path and 'materials' not in request.path and 'phases' not in request.path %}active{% endif %}">
+                <i class="fas fa-layer-group"></i> Progetti
+            </a>
+            <a href="{% url 'projects:timelog_list' %}"
+                class="nav-link {% if 'timelogs' in request.path %}active{% endif %}">
+                <i class="fas fa-history"></i> Cronologia
+            </a>
+            <a href="{% url 'projects:material_list' %}"
+                class="nav-link {% if 'materials' in request.path %}active{% endif %}">
+                <i class="fas fa-folder-open"></i> Materiali
+            </a>
+
+            <div class="mt-4 pt-4 border-top border-secondary border-opacity-10">
+                <p class="text-secondary small px-3 text-uppercase letter-spacing-2 mb-3">Account</p>
+                <a href="{% url 'core:profile' %}" class="nav-link {% if 'profile' in request.path %}active{% endif %}">
+                    <i class="far fa-user"></i> Profilo
+                </a>
+            </div>
+        </div>
+
+        <div class="mt-auto pt-4 border-top border-secondary border-opacity-10">
+            <!-- Sidebar footer content if needed, or empty -->
+            <p class="text-secondary small px-3 mb-0" style="font-size: 0.7rem; opacity: 0.5;">&copy; 2026 Freelens</p>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Header -->
+        <header class="d-flex justify-content-between align-items-center mb-5 fade-in">
+            <!-- Left: Toggle & Search -->
+            <div class="d-flex align-items-center gap-3">
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <!-- Search Bar -->
+                <div class="position-relative d-none d-md-block">
+                    <form action="{% url 'projects:search_results' %}" method="get" id="searchSearchForm">
+                        <i class="fas fa-search position-absolute text-secondary"
+                            style="left: 1rem; top: 50%; transform: translateY(-50%); font-size: 0.9rem;"></i>
+                        <input type="search" name="q" id="headerSearchInput" class="form-control rounded-pill ps-5"
+                            placeholder="Cerca..." value="{{ request.GET.q }}"
+                            style="width: 300px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); color: white;">
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="d-flex align-items-center gap-4">
+                {% if user.is_authenticated %}
+                <!-- Notifications -->
+                <div class="position-relative d-none d-sm-block" style="cursor: pointer;">
+                    <div class="d-flex align-items-center justify-content-center rounded-circle hover-bg-glass"
+                        style="width: 40px; height: 40px; transition: 0.3s;">
+                        <i class="far fa-bell fs-5 text-white"></i>
+                    </div>
+                    <span
+                        class="position-absolute top-0 start-100 translate-middle badge border border-dark rounded-circle bg-danger p-1"
+                        style="top: 5px !important; left: 30px !important; width: 10px; height: 10px;">
+                        <span class="visually-hidden">Notifiche</span>
+                    </span>
+                </div>
+
+                <!-- User Dropdown -->
+                <div class="dropdown">
+                    <a href="#" class="d-flex align-items-center gap-3 text-decoration-none" data-bs-toggle="dropdown"
+                        aria-expanded="false">
+                        <div class="text-end d-none d-md-block">
+                            <div class="fw-bold text-white fs-6">{{ user.first_name|default:user.username }}</div>
+                            <small class="text-secondary" style="font-size: 0.75rem;">Online</small>
+                        </div>
+                        <div class="position-relative">
+                            <img src="https://ui-avatars.com/api/?name={{ user.first_name }}+{{ user.last_name }}&background=00f2ff&color=000&rounded=true&bold=true"
+                                class="rounded-circle border border-2 border-dark shadow-lg" width="48" height="48"
+                                alt="Avatar">
+                            <div class="position-absolute bottom-0 end-0 bg-success border border-dark rounded-circle"
+                                style="width: 12px; height: 12px;"></div>
+                        </div>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark glass-panel border-secondary border-opacity-10 mt-2 p-2"
+                        style="background: rgba(5, 5, 17, 0.95); min-width: 200px;">
+                        <li>
+                            <h6 class="dropdown-header text-uppercase letter-spacing-2 small text-secondary mb-2">
+                                Account</h6>
+                        </li>
+                        <li>
+                            <a class="dropdown-item rounded-3 mb-1 text-white hover-bg-glass"
+                                href="{% url 'core:profile' %}">
+                                <i class="far fa-user me-2 text-cyan"></i> Profilo
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item rounded-3 mb-1 text-white hover-bg-glass" href="#">
+                                <i class="fas fa-cog me-2 text-purple"></i> Impostazioni
+                            </a>
+                        </li>
+                        <li>
+                            <hr class="dropdown-divider border-secondary border-opacity-10 my-2">
+                        </li>
+                        <li>
+                            <form action="{% url 'logout' %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit"
+                                    class="dropdown-item rounded-3 text-danger hover-bg-glass w-100 text-start">
+                                    <i class="fas fa-sign-out-alt me-2"></i> Esci
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+                {% else %}
+                <a href="{% url 'login' %}" class="btn btn-primary rounded-pill px-4">Accedi</a>
+                {% endif %}
+            </div>
+        </header>
+
+        {% if messages %}
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show glass-panel border-{{ message.tags }} border-opacity-25"
+                    role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"
+                        aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleBtn = document.getElementById('sidebarToggle');
+            const closeBtn = document.getElementById('sidebarClose');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const headerSearchInput = document.getElementById('headerSearchInput');
+
+            function toggleSidebar() {
+                sidebar.classList.toggle('show');
+                overlay.classList.toggle('show');
+                document.body.style.overflow = sidebar.classList.contains('show') ? 'hidden' : '';
+            }
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', toggleSidebar);
+            }
+
+            if (closeBtn) {
+                closeBtn.addEventListener('click', toggleSidebar);
+            }
+
+            if (overlay) {
+                overlay.addEventListener('click', toggleSidebar);
+            }
+
+            // Handle Search Input Clear
+            if (headerSearchInput) {
+                headerSearchInput.addEventListener('input', function () {
+                    // Check if input is empty
+                    if (this.value.trim() === '') {
+                        // Check if we are on the search results page
+                        if (window.location.pathname.includes('/projects/search/')) {
+                            // Redirect to dashboard (or previous page contextually, but dashboard is safer)
+                            window.location.href = "{% url 'core:dashboard' %}";
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

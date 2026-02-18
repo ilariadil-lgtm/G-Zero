@@ -1,0 +1,87 @@
+# G-Zero - Freelens
+
+## Descrizione
+
+G-Zero è un'applicazione web sviluppata con **Django** per la **gestione finanziaria e il tracciamento dei progetti**. L'obiettivo principale è fornire un sistema strutturato per monitorare il budget, le ore lavorate e lo stato di avanzamento dei progetti, aiutando a prevenire situazioni di "bancarotta".
+
+Il sistema include una dashboard intuitiva con un tema scuro moderno ("G-Zero Theme") e funzionalità di ricerca avanzate per gestire facilmente più progetti e fasi.
+
+## Funzionalità Principali
+
+-   **Dashboard Finanziaria**: Panoramica chiara dello stato finanziario complessivo.
+-   **Gestione Progetti**: Creazione, modifica e monitoraggio di progetti complessi.
+-   **Tracciamento Fasi**: Suddivisione dei progetti in fasi specifiche con budget e scadenze.
+-   **Monitoraggio Ore e Budget**: Calcolo automatico del saldo rimanente e delle ore residue.
+-   **Sistema di Ricerca**: Ricerca rapida di progetti e fasi con filtraggio intelligente.
+-   **Tema Dark G-Zero**: Interfaccia utente moderna e responsiva ottimizzata per l'uso prolungato.
+-   **Esportazione Dati**: Possibilità di visualizzare report dettagliati.
+
+## Stack Tecnologico
+
+-   **Backend**: Python, Django
+-   **Frontend**: HTML5, CSS3 (Vanilla), JavaScript
+-   **Database**: SQLite (default), facilmente scalabile a PostgreSQL/MySQL
+-   **Design**: Custom CSS con focus su UX/UI moderna
+
+## Installazione e Configurazione
+
+Segui questi passaggi per configurare il progetto in locale:
+
+1.  **Clona il repository (o scarica i file)**
+    ```bash
+    git clone <repository_url>
+    cd G-Zero
+    ```
+
+2.  **Crea un ambiente virtuale**
+    ```bash
+    python3 -m venv venv
+    source venv/bin/activate  # Su Windows: venv\Scripts\activate
+    ```
+
+3.  **Installa le dipendenze**
+    Essendo un progetto Django standard, assicurati di avere Django installato:
+    ```bash
+    pip install django
+    ```
+    *(Opzionale: Se è presente un file `requirements.txt`, usa `pip install -r requirements.txt`)*
+
+4.  **Applica le migrazioni del database**
+    ```bash
+    python manage.py migrate
+    ```
+
+5.  **Crea un superuser (Opzionale)**
+    Per accedere all'area di amministrazione:
+    ```bash
+    python manage.py createsuperuser
+    ```
+
+6.  **Avvia il server di sviluppo**
+    ```bash
+    python manage.py runserver
+    ```
+
+    L'applicazione sarà accessibile all'indirizzo: `http://127.0.0.1:8000/`
+
+## Struttura del Progetto
+
+```
+G-Zero/
+├── config/             # Configurazioni principali di Django
+├── core/               # App core (viste base, modelli condivisi)
+├── projects/           # App principale per la gestione progetti
+├── templates/          # Template HTML
+├── static/             # File statici (CSS, JS, Immagini)
+├── media/              # File caricati dagli utenti
+├── manage.py           # Script di gestione Django
+└── db.sqlite3          # Database locale
+```
+
+## Licenza
+
+Questo progetto è distribuito sotto la licenza MIT. Vedi il file [LICENSE](LICENSE) per maggiori dettagli.
+
+---
+**Autore**: Ilaria Diliberto
+**Versione**: 1.0.0

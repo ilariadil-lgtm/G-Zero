@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="mb-5 fade-in">
+        <h1 class="h2 mb-2">Risultati Ricerca</h1>
+        <p class="text-secondary">Risultati per: <span class="text-white fw-bold">"{{ query }}"</span></p>
+    </div>
+
+    <!-- Projects Results -->
+    <div class="mb-5 fade-in" style="animation-delay: 0.1s;">
+        <h4 class="mb-4 text-white"><i class="fas fa-layer-group me-2 text-cyan"></i>Progetti</h4>
+        {% if projects %}
+        <div class="row g-4">
+            {% for project in projects %}
+            <div class="col-md-6 col-lg-4">
+                <a href="{% url 'projects:project_detail' project.slug %}" class="text-decoration-none">
+                    <div class="card glass-panel h-100 p-4 hover-lift">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="rounded-3 d-flex align-items-center justify-content-center"
+                                style="width: 48px; height: 48px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+                                <span class="fw-bold text-white fs-5">{{ project.title|slice:":1" }}</span>
+                            </div>
+                            <div>
+                                <h5 class="mb-0 text-white">{{ project.title }}</h5>
+                                <small class="text-secondary">{{ project.client }}</small>
+                            </div>
+                        </div>
+                        <p class="text-secondary small mb-0">{{ project.description|truncatechars:100 }}</p>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-secondary small fst-italic">Nessun progetto trovato.</p>
+        {% endif %}
+    </div>
+
+    <!-- Materials Results -->
+    <div class="mb-5 fade-in" style="animation-delay: 0.2s;">
+        <h4 class="mb-4 text-white"><i class="fas fa-folder-open me-2 text-purple"></i>Materiali</h4>
+        {% if materials %}
+        <div class="row g-4">
+            {% for material in materials %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card glass-panel h-100 p-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fas {{ material.icon_class }} fs-4 text-cyan"></i>
+                        <div class="overflow-hidden">
+                            <h6 class="mb-1 text-white text-truncate">{{ material.name }}</h6>
+                            <small class="text-secondary d-block">{{ material.project.title }}</small>
+                        </div>
+                        <div class="ms-auto">
+                            <a href="{% if material.file %}{{ material.file.url }}{% else %}{{ material.url }}{% endif %}"
+                                target="_blank" class="btn btn-sm btn-outline-light rounded-circle">
+                                <i class="fas fa-external-link-alt small"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-secondary small fst-italic">Nessun materiale trovato.</p>
+        {% endif %}
+    </div>
+
+
+
+</div>
+
+<style>
+    .hover-lift {
+        transition: transform 0.2s;
+    }
+
+    .hover-lift:hover {
+        transform: translateY(-5px);
+    }
+
+    .hover-bg-glass {
+        transition: all 0.3s ease;
+    }
+
+    .hover-bg-glass:hover {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(20px);
+    }
+</style>
+{% endblock %}

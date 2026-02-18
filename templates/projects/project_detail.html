@@ -1,0 +1,366 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-5 fade-in">
+        <div>
+            <div class="text-cyan small text-uppercase letter-spacing-2 mb-1">Dettagli Progetto</div>
+            <h1 class="h2 mb-0">{{ project.title }}</h1>
+            <p class="text-secondary mb-0">{{ project.client }}</p>
+        </div>
+        <div class="d-flex gap-2">
+            <span class="badge border border-opacity-25 rounded-pill px-3 py-2 d-flex align-items-center
+                {% if project.status == 'active' %}bg-success bg-opacity-10 text-success border-success
+                {% elif project.status == 'completed' %}bg-info bg-opacity-10 text-info border-info
+                {% else %}bg-secondary bg-opacity-10 text-secondary border-secondary{% endif %}">
+                {{ project.get_status_display }}
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-4 fade-in" style="animation-delay: 0.1s;">
+        <!-- Left Column -->
+        <div class="col-lg-8">
+            <!-- Chart "Hours This Week" -->
+            <div class="card glass-panel mb-4">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-4 text-white">Ore Questa Settimana</h5>
+                    <div style="height: 300px;">
+                        <canvas id="hoursChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project Phases -->
+            <!-- Project Phases Optimized -->
+            <div class="card glass-panel">
+                <div class="card-body p-4 d-flex flex-column">
+                    <h5 class="card-title mb-4 text-white d-flex align-items-center justify-content-between">
+                        Fasi del Progetto
+                        <span class="badge bg-white bg-opacity-10 text-white rounded-pill px-3 fw-normal small">
+                            {{ phases.count }}
+                        </span>
+                    </h5>
+
+                    <div class="list-group list-group-flush bg-transparent flex-grow-1 overflow-auto custom-scrollbar"
+                        style="max-height: 400px;">
+                        {% for phase in phases %}
+                        <div class="phase-item d-flex align-items-center justify-content-between p-3 mb-2 rounded-3">
+                            <!-- Phase Toggle -->
+                            <form action="{% url 'projects:phase_toggle' phase.pk %}" method="post"
+                                class="d-flex align-items-center flex-grow-1 cursor-pointer me-3"
+                                onclick="this.submit()">
+                                {% csrf_token %}
+                                <div class="phase-checkbox me-3 {% if phase.is_completed %}completed{% endif %}">
+                                    {% if phase.is_completed %}
+                                    <i class="fas fa-check text-black" style="font-size: 0.7rem;"></i>
+                                    {% endif %}
+                                </div>
+                                <span
+                                    class="phase-text text-break {% if phase.is_completed %}text-decoration-line-through text-cyan opacity-50{% else %}text-white{% endif %}">
+                                    {{ phase.name }}
+                                </span>
+                            </form>
+
+                            <!-- Delete Phase -->
+                            <form action="{% url 'projects:phase_delete' phase.pk %}" method="post" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit"
+                                    class="btn btn-icon btn-sm text-secondary hover-danger p-0 border-0"
+                                    onclick="event.stopPropagation(); return confirm('Eliminare questa fase?')">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </form>
+                        </div>
+                        {% empty %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-tasks text-secondary opacity-25 mb-3" style="font-size: 2rem;"></i>
+                            <p class="text-secondary small mb-0">Nessuna fase definita.</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Add New Phase -->
+                    <div class="mt-auto pt-3 border-top border-secondary border-opacity-10">
+                        <form action="{% url 'projects:phase_create' project.slug %}" method="post"
+                            class="d-flex gap-2">
+                            {% csrf_token %}
+                            {{ phase_form.name }}
+                            <button type="submit"
+                                class="btn btn-primary rounded-circle d-flex align-items-center justify-content-center shadow-none"
+                                style="width: 42px; height: 42px; flex-shrink: 0; padding: 0 !important;">
+                                <i class="fas fa-plus small"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-lg-4">
+            <!-- Financials -->
+            <div class="card glass-panel mb-4">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-4 text-white">Finanze</h5>
+
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between text-secondary small mb-1">
+                            <span>Totale Preventivo</span>
+                            <span class="text-white fw-bold">{{ project.total_price }}€</span>
+                        </div>
+                        <div class="d-flex justify-content-between text-secondary small mb-1">
+                            <span>Pagato</span>
+                            <span class="text-success fw-bold">{{ project.amount_paid }}€</span>
+                        </div>
+                        <div class="d-flex justify-content-between text-secondary small">
+                            <span>Rimanente</span>
+                            <span
+                                class="{% if project.remaining_balance > 0 %}text-warning{% else %}text-success{% endif %} fw-bold">
+                                {{ project.remaining_balance }}€
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="progress bg-white bg-opacity-10" style="height: 6px;">
+                        <div class="progress-bar bg-cyan" role="progressbar" data-width="{{ project.payment_progress }}"
+                            aria-valuenow="{{ project.payment_progress }}" aria-valuemin="0" aria-valuemax="100"
+                            style="box-shadow: 0 0 10px var(--neon-cyan);"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hours Summary -->
+            <div class="card glass-panel mb-4">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-4 text-white">Riepilogo Ore</h5>
+
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between text-secondary small mb-1">
+                            <span>Stimate</span>
+                            <span class="text-white fw-bold">{{ project.estimated_hours }}h</span>
+                        </div>
+                        <div class="d-flex justify-content-between text-secondary small mb-1">
+                            <span>Svolte</span>
+                            <span class="text-info fw-bold">{{ project.total_hours|default:"0" }}h</span>
+                        </div>
+                        <div class="d-flex justify-content-between text-secondary small">
+                            <span>Rimanenti</span>
+                            <span
+                                class="{% if project.remaining_hours < 0 %}text-danger{% else %}text-warning{% endif %} fw-bold">
+                                {{ project.remaining_hours }}h
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="progress bg-white bg-opacity-10 mb-4" style="height: 6px;">
+                        {% if project.estimated_hours > 0 %}
+                        <div class="progress-bar bg-purple" role="progressbar" data-width="{{ project.hours_progress }}"
+                            style="width: 0%; transition: width 1s ease-in-out; background-color: var(--neon-purple); box-shadow: 0 0 10px var(--neon-purple);"
+                            aria-valuenow="{{ project.hours_progress }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        {% else %}
+                        <div class="progress-bar bg-purple" role="progressbar" style="width: 0%"></div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-grid">
+                        <a href="{% url 'projects:timelog_create' %}?project={{ project.id }}"
+                            class="btn btn-primary rounded-pill py-2">
+                            <i class="fas fa-plus me-2"></i> Registra Attività
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Materials -->
+            <div class="card glass-panel mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title mb-0 text-white">Materiali</h5>
+                        <a href="{% url 'projects:material_create' %}?project={{ project.id }}"
+                            class="btn btn-sm btn-outline-light rounded-circle d-flex align-items-center justify-content-center"
+                            style="width: 32px; height: 32px; padding: 0; opacity: 0.5; text-decoration: none;">
+                            <i class="fas fa-plus small"></i>
+                        </a>
+                    </div>
+
+                    <div class="d-flex flex-column gap-3">
+                        {% for material in materials %}
+                        <div class="d-flex align-items-center gap-3 p-2 rounded"
+                            style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+                            <div class="rounded d-flex align-items-center justify-content-center"
+                                style="width: 40px; height: 40px; background: rgba(0, 242, 255, 0.1);">
+                                <i class="fas {{ material.icon_class }} text-cyan"></i>
+                            </div>
+                            <div class="overflow-hidden">
+                                <a href="{% if material.file %}{{ material.file.url }}{% else %}{{ material.url }}{% endif %}"
+                                    class="text-white text-decoration-none d-block text-truncate fw-bold"
+                                    target="_blank">{{ material.name }}</a>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-secondary small">Nessun materiale.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(function () {
+            document.querySelectorAll('.progress-bar[data-width]').forEach(function (bar) {
+                bar.style.width = bar.getAttribute('data-width') + '%';
+            });
+        }, 100);
+    });
+</script>
+{% endblock %}
+
+{% block scripts %}
+{{ chart_labels|json_script:"chart-labels-data" }}
+{{ chart_data|json_script:"chart-data-data" }}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const ctx = document.getElementById('hoursChart').getContext('2d');
+        const labels = JSON.parse(document.getElementById('chart-labels-data').textContent);
+        const data = JSON.parse(document.getElementById('chart-data-data').textContent);
+
+        const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, '#00f2ff'); /* Cyan */
+        gradient.addColorStop(1, '#bd00ff'); /* Purple */
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Ore',
+                    data: data,
+                    borderColor: '#00f2ff', /* Cyan */
+                    backgroundColor: 'rgba(0, 242, 255, 0.1)',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#00f2ff',
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(5, 5, 17, 0.9)',
+                        titleColor: '#fff',
+                        bodyColor: '#00f2ff',
+                        borderColor: 'rgba(255,255,255,0.1)',
+                        borderWidth: 1,
+                        padding: 12,
+                        cornerRadius: 8,
+                        displayColors: false
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: 'rgba(255,255,255,0.5)' }
+                    },
+                    y: {
+                        grid: { color: 'rgba(255, 255, 255, 0.05)', borderDash: [5, 5] },
+                        ticks: { color: 'rgba(255,255,255,0.5)', beginAtZero: true }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}
+
+<style>
+    /* Phase Item Styling */
+    .phase-item {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid transparent;
+        transition: all 0.2s ease;
+    }
+
+    .phase-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.1);
+        transform: translateX(4px);
+    }
+
+    .phase-checkbox {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        flex-shrink: 0;
+    }
+
+    .phase-item:hover .phase-checkbox:not(.completed) {
+        border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .phase-checkbox.completed {
+        background-color: var(--neon-cyan);
+        border-color: var(--neon-cyan);
+        box-shadow: 0 0 15px rgba(0, 242, 255, 0.4);
+        transform: scale(1.1);
+    }
+
+    .phase-text {
+        font-weight: 500;
+        letter-spacing: 0.3px;
+        transition: color 0.2s ease;
+        line-height: 1.4;
+    }
+
+    .cursor-pointer {
+        cursor: pointer;
+    }
+
+    .hover-danger {
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.2s ease;
+    }
+
+    .hover-danger:hover {
+        color: #ff4d4d !important;
+        background: rgba(255, 77, 77, 0.1);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 3px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+</style>

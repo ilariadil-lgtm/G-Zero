@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div
+        class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center mb-5 gap-3 fade-in">
+        <h1 class="h2 mb-0">Progetti</h1>
+        <a href="{% url 'projects:project_create' %}" class="btn btn-primary d-flex align-items-center gap-2">
+            <i class="fas fa-plus"></i>
+            <span>Nuovo Progetto</span>
+        </a>
+    </div>
+
+    <div class="row g-4 fade-in" style="animation-delay: 0.1s;">
+        {% for project in projects %}
+        <div class="col-md-6 col-xl-4">
+            <div class="card glass-panel h-100 p-4 position-relative overflow-hidden text-white group-hover-effect">
+
+                <!-- Glow effect background -->
+                <div class="position-absolute top-0 start-0 w-100 h-100"
+                    style="background: radial-gradient(circle at 100% 0, rgba(255, 255, 255, 0.03), transparent 70%); pointer-events: none;">
+                </div>
+
+                <div class="d-flex justify-content-between align-items-start mb-4 position-relative"
+                    style="z-index: 2;">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-3 d-flex align-items-center justify-content-center"
+                            style="width: 48px; height: 48px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+                            <span class="fw-bold text-white fs-4">{{ project.title|slice:":1" }}</span>
+                        </div>
+                        <div>
+                            <h5 class="mb-0 text-white text-truncate" style="max-width: 200px;">{{ project.title }}</h5>
+                            <small class="text-secondary">{{ project.client }}</small>
+                        </div>
+                    </div>
+
+                    <div class="dropdown">
+                        <button class="btn btn-link text-secondary p-0" type="button" data-bs-toggle="dropdown"
+                            aria-expanded="false" style="z-index: 10;">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-dark glass-panel border-secondary border-opacity-25"
+                            style="background: rgba(5, 5, 17, 0.95);">
+                            <li><a class="dropdown-item text-white"
+                                    href="{% url 'projects:project_update' project.slug %}"><i
+                                        class="fas fa-pen me-2 small text-secondary"></i> Modifica</a></li>
+                            <li>
+                                <hr class="dropdown-divider border-secondary border-opacity-25">
+                            </li>
+                            <li><a class="dropdown-item text-danger"
+                                    href="{% url 'projects:project_delete' project.slug %}"><i
+                                        class="fas fa-trash me-2 small"></i> Elimina</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="mt-auto position-relative" style="z-index: 2;">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <span class="badge rounded-pill bg-opacity-10 border border-opacity-20
+                            {% if project.status == 'active' %}bg-success text-success border-success
+                            {% elif project.status == 'completed' %}bg-info text-info border-info
+                            {% else %}bg-secondary text-secondary border-secondary{% endif %}">
+                            {{ project.get_status_display }}
+                        </span>
+
+                        <div class="text-end">
+                            <small class="text-secondary d-block" style="font-size: 0.7rem;">Scadenza</small>
+                            <span
+                                class="{% if project.is_overdue %}text-danger{% else %}text-white{% endif %} fw-medium small">
+                                {{ project.deadline|date:"d M Y" }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="{% url 'projects:project_detail' project.slug %}" class="stretched-link"
+                    style="z-index: 1;"></a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="glass-panel p-5 d-inline-block">
+                <i class="fas fa-folder-open text-secondary mb-3 display-4 opacity-50"></i>
+                <p class="text-secondary mb-4">Nessun progetto trovato.</p>
+                <a href="{% url 'projects:project_create' %}" class="btn btn-primary">
+                    Crea il tuo primo progetto
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

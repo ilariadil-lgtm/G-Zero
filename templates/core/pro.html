@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="text-center mb-5 fade-in">
+        <h1 class="display-4 fw-bold mb-3 text-white">Sblocca il Potenziale <span class="text-cyan">PRO</span></h1>
+        <p class="text-secondary fs-5" style="max-width: 600px; margin: 0 auto;">
+            Accedi a funzionalità avanzate, analisi dettagliate e gestione illimitata dei tuoi progetti.
+        </p>
+    </div>
+
+    <div class="row justify-content-center align-items-center g-4 fade-in" style="animation-delay: 0.2s;">
+        <!-- Free Tier -->
+        <div class="col-md-4">
+            <div class="card glass-panel h-100 p-4 opacity-75"
+                style="background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.05);">
+                <div class="card-body text-center">
+                    <h5 class="text-secondary text-uppercase letter-spacing-2 mb-3">Starter</h5>
+                    <div class="display-5 fw-bold mb-4 text-white">Gratis</div>
+                    <ul class="list-unstyled text-start mb-4 d-inline-block text-secondary">
+                        <li class="mb-3 d-flex align-items-center gap-2"><i class="fas fa-check text-white"></i> 5
+                            Progetti Attivi</li>
+                        <li class="mb-3 d-flex align-items-center gap-2"><i class="fas fa-check text-white"></i>
+                            Tracciamento Tempo Base</li>
+                        <li class="mb-3 d-flex align-items-center gap-2 opacity-50"><i class="fas fa-times"></i> Analisi
+                            Avanzate</li>
+                        <li class="mb-3 d-flex align-items-center gap-2 opacity-50"><i class="fas fa-times"></i> Accesso
+                            Team</li>
+                    </ul>
+                    <button class="btn btn-outline-secondary w-100 py-2 rounded-pill" disabled>Piano Attuale</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pro Tier -->
+        <div class="col-md-5">
+            <div class="card glass-panel p-5 position-relative overflow-hidden"
+                style="border-color: var(--neon-cyan); box-shadow: 0 0 30px rgba(0, 242, 255, 0.1);">
+
+                <!-- Glow Effect -->
+                <div class="position-absolute top-0 start-0 w-100 h-100"
+                    style="background: radial-gradient(circle at 50% -20%, rgba(0, 242, 255, 0.15), transparent 70%); pointer-events: none;">
+                </div>
+
+                <div class="card-body text-center position-relative" style="z-index: 2;">
+                    <div class="badge bg-cyan text-dark mb-4 px-3 py-2 rounded-pill fw-bold"
+                        style="box-shadow: 0 0 15px rgba(0, 242, 255, 0.4);">PIÙ POPOLARE</div>
+
+                    <h5 class="text-cyan text-uppercase letter-spacing-2 mb-3">Pro Freelancer</h5>
+                    <div class="display-3 fw-bold mb-4 text-white">19€<span class="fs-6 text-secondary">/mese</span>
+                    </div>
+
+                    <ul class="list-unstyled text-start mb-5 d-inline-block fs-5 text-white">
+                        <li class="mb-3 d-flex align-items-center gap-3"><i class="fas fa-check-circle text-cyan"></i>
+                            <span>Progetti <strong>Illimitati</strong></span></li>
+                        <li class="mb-3 d-flex align-items-center gap-3"><i class="fas fa-check-circle text-cyan"></i>
+                            <span>Grafici e Report Avanzati</span></li>
+                        <li class="mb-3 d-flex align-items-center gap-3"><i class="fas fa-check-circle text-cyan"></i>
+                            <span>Supporto Prioritario</span></li>
+                        <li class="mb-3 d-flex align-items-center gap-3"><i class="fas fa-check-circle text-cyan"></i>
+                            <span>Esporta Dati (CSV/PDF)</span></li>
+                    </ul>
+
+                    <button
+                        class="btn btn-primary w-100 py-3 fw-bold fs-5 d-flex justify-content-center align-items-center gap-2"
+                        style="background: linear-gradient(90deg, var(--neon-cyan), var(--neon-blue)); border: none; box-shadow: 0 0 20px rgba(0, 242, 255, 0.3);">
+                        <span>PASSA A PRO ORA</span>
+                        <i class="fas fa-rocket"></i>
+                    </button>
+                    <p class="text-secondary small mt-3 mb-0">Garanzia soddisfatti o rimborsati di 30 giorni</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

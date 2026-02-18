@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <!-- Welcome Section -->
+    <div class="mb-5 fade-in">
+        <h1 class="h2 mb-2">Benvenuto, {{ request.user.first_name }}</h1>
+        <p class="text-secondary mb-0">Ecco i tuoi progetti e le scadenze imminenti.</p>
+    </div>
+
+    <!-- Upcoming Deadlines -->
+    <div class="mb-5 fade-in" style="animation-delay: 0.1s;">
+        <h4 class="mb-4">Scadenze Imminenti</h4>
+        <div class="row g-4">
+            {% for project in upcoming_deadlines %}
+            <div class="col-md-4">
+                <div
+                    class="card glass-panel h-100 p-4 position-relative overflow-hidden text-white {% if project.is_overdue %}border-top-overdue{% else %}border-top-normal{% endif %}">
+
+                    <!-- Glow effect -->
+                    <div class="position-absolute top-0 start-0 w-100 h-100 {% if project.is_overdue %}glow-overdue{% else %}glow-normal{% endif %}"
+                        style="pointer-events: none;">
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                            style="width: 48px; height: 48px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+                            <span class="fw-bold text-white fs-5">{{ project.title|slice:":1" }}</span>
+                        </div>
+                        <div class="overflow-hidden">
+                            <h5 class="mb-0 text-truncate text-white">{{ project.title }}</h5>
+                            <small class="text-secondary text-truncate d-block">{{ project.client }}</small>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i
+                                class="far fa-clock {% if project.is_overdue %}text-danger{% else %}text-cyan{% endif %}"></i>
+                            <span
+                                class="small fw-bold {% if project.is_overdue %}text-danger{% else %}text-cyan{% endif %}">
+                                {% if project.is_overdue %}Scaduto{% endif %} {{ project.deadline|date:"d M, Y" }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <a href="{% url 'projects:project_detail' project.slug %}" class="stretched-link"></a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if featured_project %}
+    <!-- Featured Project Details -->
+    <div class="mb-4 fade-in" style="animation-delay: 0.2s;">
+        <h4 class="mb-4">Dettagli Progetto: <span class="text-cyan">{{ featured_project.title }}</span></h4>
+
+        <div class="row g-4">
+            <!-- Chart Section -->
+            <div class="col-lg-8">
+                <div class="card glass-panel p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-end mb-4">
+                        <div>
+                            <h5 class="mb-1 text-white">Ore Questa Settimana</h5>
+                            <p class="text-secondary small mb-0">Tempo totale tracciato per questa settimana</p>
+                        </div>
+                    </div>
+
+                    <div style="height: 300px; width: 100%;">
+                        <canvas id="hoursChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar: Materials & Actions -->
+            <div class="col-lg-4">
+                <div class="d-flex flex-column gap-4 h-100">
+
+                    <!-- Materials -->
+                    <div class="card glass-panel p-4 flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="mb-0 text-white">Materiali</h5>
+                            <a href="{% url 'projects:material_create' %}"
+                                class="btn btn-sm btn-outline-light rounded-circle d-flex align-items-center justify-content-center"
+                                style="width: 32px; height: 32px; padding: 0; opacity: 0.5; text-decoration: none;">
+                                <i class="fas fa-plus small"></i>
+                            </a>
+                        </div>
+
+                        <div class="d-flex flex-column gap-3">
+                            {% for material in materials %}
+                            <div class="d-flex align-items-center gap-3 p-2 rounded"
+                                style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+                                <i class="fas {{ material.icon_class }} text-cyan"></i>
+                                <a href="{% if material.file %}{{ material.file.url }}{% else %}{{ material.url }}{% endif %}"
+                                    target="_blank" class="text-decoration-none text-white text-truncate">
+                                    {{ material.name }}
+                                </a>
+                            </div>
+                            {% empty %}
+                            <!-- Mock Data for Visual Fidelity if empty -->
+                            <div class="d-flex align-items-center gap-3 p-2 rounded"
+                                style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+                                <i class="fas fa-paperclip text-cyan"></i>
+                                <span class="text-white text-truncate">Project Brief.pdf</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-3 p-2 rounded"
+                                style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+                                <i class="fas fa-cloud text-purple"></i>
+                                <span class="text-white text-truncate">Figma Mockups (Link)</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mt-auto pt-4">
+                            <div class="mb-3">
+                                <span class="text-secondary">Ore Totali:</span>
+                                <span class="fw-bold fs-5 ms-2 text-white">{{ total_hours|default:"0.0" }}h</span>
+                            </div>
+                            <a href="{% url 'projects:timelog_create' %}" class="btn btn-primary w-100">
+                                <i class="fas fa-plus me-2"></i> Aggiungi ore
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if featured_project %}
+{{ chart_labels|json_script:"chart-labels-data" }}
+{{ chart_data|json_script:"chart-data-data" }}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const ctx = document.getElementById('hoursChart').getContext('2d');
+        const labels = JSON.parse(document.getElementById('chart-labels-data').textContent);
+        const data = JSON.parse(document.getElementById('chart-data-data').textContent);
+
+        // Neon Gradient
+        const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, '#00f2ff'); // Cyan
+        gradient.addColorStop(1, '#bd00ff'); // Purple
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Ore',
+                    data: data,
+                    backgroundColor: gradient,
+                    borderRadius: 4,
+                    barThickness: 20,
+                    hoverBackgroundColor: '#fff',
+                    borderColor: 'rgba(255,255,255,0.5)',
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(5, 5, 17, 0.9)',
+                        titleColor: '#fff',
+                        bodyColor: '#00f2ff',
+                        borderColor: 'rgba(255,255,255,0.1)',
+                        borderWidth: 1,
+                        padding: 12,
+                        cornerRadius: 8,
+                        displayColors: false
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false, drawBorder: false },
+                        ticks: { color: 'rgba(255,255,255,0.5)' }
+                    },
+                    y: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)',
+                            drawBorder: false,
+                            borderDash: [5, 5]
+                        },
+                        ticks: { color: 'rgba(255,255,255,0.5)', beginAtZero: true }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endif %}
+
+<style>
+    .border-top-overdue {
+        border-top-color: #ef4444 !important;
+    }
+
+    .border-top-normal {
+        border-top-color: var(--neon-cyan) !important;
+    }
+
+    .glow-overdue {
+        background: radial-gradient(circle at 100% 0, rgba(239, 68, 68, 0.15), transparent 60%) !important;
+    }
+
+    .glow-normal {
+        background: radial-gradient(circle at 100% 0, rgba(0, 242, 255, 0.1), transparent 60%) !important;
+    }
+</style>
+{% endblock %}

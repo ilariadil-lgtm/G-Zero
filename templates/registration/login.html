@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+        <div class="col-md-6 col-lg-4 fade-in">
+            <div class="glass-panel p-5 position-relative overflow-hidden">
+                <!-- Decorative Glow -->
+                <div class="position-absolute top-0 start-50 translate-middle"
+                    style="width: 200px; height: 100px; background: var(--neon-cyan); filter: blur(80px); opacity: 0.3; border-radius: 50%;">
+                </div>
+
+                <div class="text-center mb-5 position-relative" style="z-index: 2;">
+                    <div class="mx-auto mb-4 d-flex align-items-center justify-content-center"
+                        style="width: 64px; height: 64px; background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple)); border-radius: 16px; box-shadow: 0 0 30px rgba(0,242,255,0.4);">
+                        <i class="fas fa-bolt text-white fs-3"></i>
+                    </div>
+                    <h2 class="fw-bold text-white mb-2">Bentornato</h2>
+                    <p class="text-secondary">Accedi al tuo account G-Zero Flow</p>
+                </div>
+
+                <form method="post" class="position-relative" style="z-index: 2;">
+                    {% csrf_token %}
+
+                    {{ form|crispy }}
+
+                    <button type="submit"
+                        class="btn btn-primary w-100 py-3 mt-4 fw-bold letter-spacing-1 d-flex justify-content-center align-items-center gap-2">
+                        <span>ACCEDI</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
