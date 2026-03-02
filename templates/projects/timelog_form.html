@@ -7,8 +7,13 @@
         <div class="col-lg-8 col-xl-6">
             <div class="glass-panel p-5">
                 <div class="mb-4">
+                    {% if object %}
+                    <h2 class="mb-1 text-white">Modifica Attività</h2>
+                    <p class="text-secondary">Conferma le modifiche all'attività selezionata.</p>
+                    {% else %}
                     <h2 class="mb-1 text-white">Registra Attività</h2>
                     <p class="text-secondary">Traccia il tempo dedicato ai tuoi progetti.</p>
+                    {% endif %}
                 </div>
 
                 <form method="post">

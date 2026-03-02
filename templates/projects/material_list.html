@@ -43,9 +43,16 @@
                 </div>
 
                 <h5 class="text-white mb-1 text-truncate" title="{{ material.name }}">{{ material.name }}</h5>
-                <p class="small text-secondary mb-3">
+                <p class="small text-secondary mb-2">
                     <i class="fas fa-layer-group me-1 text-purple"></i> {{ material.project.title }}
                 </p>
+                {% if material.notes %}
+                <p class="small text-white-50 mb-3" style="line-height: 1.4;">
+                    {{ material.notes|truncatechars:100 }}
+                </p>
+                {% else %}
+                <div class="mb-3"></div>
+                {% endif %}
 
                 <div class="mt-auto">
                     {% if material.file %}

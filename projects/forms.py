@@ -58,18 +58,20 @@ from .models import Material
 class MaterialForm(forms.ModelForm):
     class Meta:
         model = Material
-        fields = ['project', 'name', 'file', 'url']
+        fields = ['project', 'name', 'file', 'url', 'notes']
         labels = {
             'project': 'Progetto',
             'name': 'Nome File',
             'file': 'Carica File',
             'url': 'Link Esterno (Opzionale)',
+            'notes': 'Note aggiuntive (Opzionale)',
         }
         widgets = {
             'project': forms.Select(attrs={'class': 'form-select custom-select py-3'}),
-            'name': forms.TextInput(attrs={'placeholder': 'Nome del documento'}),
-            'url': forms.URLInput(attrs={'placeholder': 'https://...'}),
-            'file': forms.FileInput(attrs={'class': 'form-control'}),
+            'name': forms.TextInput(attrs={'class': 'form-control py-3', 'placeholder': 'Es. Briefing, Mockup...'}),
+            'url': forms.URLInput(attrs={'class': 'form-control py-3 border-start-0 ps-0', 'placeholder': 'https://...'}),
+            'file': forms.FileInput(attrs={'class': 'form-control py-3'}),
+            'notes': forms.Textarea(attrs={'class': 'form-control py-3', 'rows': 3, 'placeholder': 'Inserisci eventuali annotazioni o descrizioni...'}),
         }
 
 from .models import ProjectPhase

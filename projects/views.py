@@ -105,6 +105,12 @@ class TimeLogCreateView(LoginRequiredMixin, CreateView):
     template_name = 'projects/timelog_form.html'
     success_url = reverse_lazy('projects:timelog_list')
 
+class TimeLogUpdateView(LoginRequiredMixin, UpdateView):
+    model = TimeLog
+    form_class = TimeLogForm
+    template_name = 'projects/timelog_form.html'
+    success_url = reverse_lazy('projects:timelog_list')
+
 from .models import Material
 from .forms import MaterialForm
 import os
@@ -144,6 +150,32 @@ class MaterialCreateView(LoginRequiredMixin, CreateView):
                 icon = 'fa-file-code'
             elif ext in ['.txt', '.md']:
                 icon = 'fa-file-alt'
+        elif material.url:
+            icon = 'fa-link'
+            
+        material.icon_class = icon
+        return super().form_valid(form)
+
+class MaterialUpdateView(LoginRequiredMixin, UpdateView):
+    model = Material
+    form_class = MaterialForm
+    template_name = 'projects/material_form.html'
+    success_url = reverse_lazy('projects:material_list')
+    
+    def form_valid(self, form):
+        material = form.save(commit=False)
+        # Auto-detect icon logic again
+        icon = 'fa-file'
+        if material.file:
+            ext = os.path.splitext(material.file.name)[1].lower()
+            if ext in ['.pdf']: icon = 'fa-file-pdf'
+            elif ext in ['.doc', '.docx']: icon = 'fa-file-word'
+            elif ext in ['.xls', '.xlsx', '.csv']: icon = 'fa-file-excel'
+            elif ext in ['.ppt', '.pptx']: icon = 'fa-file-powerpoint'
+            elif ext in ['.jpg', '.jpeg', '.png', '.gif', '.webp']: icon = 'fa-file-image'
+            elif ext in ['.zip', '.rar', '.7z', '.tar', '.gz']: icon = 'fa-file-archive'
+            elif ext in ['.py', '.html', '.css', '.js', '.json', '.xml']: icon = 'fa-file-code'
+            elif ext in ['.txt', '.md']: icon = 'fa-file-alt'
         elif material.url:
             icon = 'fa-link'
             

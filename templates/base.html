@@ -70,6 +70,44 @@
             transform: translateY(-2px);
         }
 
+        /* Fix Dropdown animations from glass-panel */
+        .dropdown-menu.glass-panel {
+            transition: none !important;
+            /* Prevent transform sliding */
+            opacity: 0;
+        }
+
+        .dropdown-menu.glass-panel.show {
+            animation: simpleFadeIn 0.2s ease forwards;
+        }
+
+        @keyframes simpleFadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Expander Clamping */
+        .js-expandable {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: normal;
+        }
+
+        .js-expandable.expanded {
+            -webkit-line-clamp: initial;
+            line-clamp: initial;
+            overflow: visible;
+        }
+
         /* Sidebar */
         .sidebar {
             width: var(--sidebar-width);
@@ -474,16 +512,34 @@
             // Handle Search Input Clear
             if (headerSearchInput) {
                 headerSearchInput.addEventListener('input', function () {
-                    // Check if input is empty
                     if (this.value.trim() === '') {
-                        // Check if we are on the search results page
                         if (window.location.pathname.includes('/projects/search/')) {
-                            // Redirect to dashboard (or previous page contextually, but dashboard is safer)
                             window.location.href = "{% url 'core:dashboard' %}";
                         }
                     }
                 });
             }
+
+            // Auto-Expander for Long Texts
+            const expanders = document.querySelectorAll('.js-expandable');
+            // Timeout to assure layout is painted before checking heights
+            setTimeout(() => {
+                expanders.forEach((el) => {
+                    if (el.scrollHeight > el.clientHeight) {
+                        const btn = document.createElement('a');
+                        btn.className = 'text-cyan small fw-bold d-block mt-2 cursor-pointer text-decoration-none hover-text-white';
+                        btn.textContent = 'Leggi di più';
+                        btn.style.transition = "color 0.2s ease";
+                        btn.onclick = function (e) {
+                            e.preventDefault();
+                            el.classList.toggle('expanded');
+                            btn.textContent = el.classList.contains('expanded') ? 'Riduci' : 'Leggi di più';
+                        };
+                        el.parentNode.insertBefore(btn, el.nextSibling);
+                    }
+                });
+            }, 150);
+
         });
     </script>
 

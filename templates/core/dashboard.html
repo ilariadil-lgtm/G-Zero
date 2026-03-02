@@ -82,7 +82,7 @@
                     <div class="card glass-panel p-4 flex-grow-1">
                         <div class="d-flex justify-content-between align-items-center mb-4">
                             <h5 class="mb-0 text-white">Materiali</h5>
-                            <a href="{% url 'projects:material_create' %}"
+                            <a href="{% url 'projects:material_create' %}?project={{ featured_project.id }}"
                                 class="btn btn-sm btn-outline-light rounded-circle d-flex align-items-center justify-content-center"
                                 style="width: 32px; height: 32px; padding: 0; opacity: 0.5; text-decoration: none;">
                                 <i class="fas fa-plus small"></i>
@@ -91,13 +91,34 @@
 
                         <div class="d-flex flex-column gap-3">
                             {% for material in materials %}
-                            <div class="d-flex align-items-center gap-3 p-2 rounded"
-                                style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
-                                <i class="fas {{ material.icon_class }} text-cyan"></i>
-                                <a href="{% if material.file %}{{ material.file.url }}{% else %}{{ material.url }}{% endif %}"
-                                    target="_blank" class="text-decoration-none text-white text-truncate">
-                                    {{ material.name }}
-                                </a>
+                            <div class="d-flex flex-column p-2 rounded group-hover-effect mb-2"
+                                style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); transition: all 0.2s;">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center gap-3 overflow-hidden">
+                                        <i class="fas {{ material.icon_class }} text-cyan flex-shrink-0"></i>
+                                        <a href="{% if material.file %}{{ material.file.url }}{% else %}{{ material.url }}{% endif %}"
+                                            target="_blank"
+                                            class="text-decoration-none text-white text-truncate hover-text-cyan fw-bold">
+                                            {{ material.name }}
+                                        </a>
+                                    </div>
+                                    <div class="d-flex gap-2 ms-2 opacity-75 flex-shrink-0">
+                                        <a href="{% url 'projects:material_update' material.id %}"
+                                            class="btn btn-sm text-secondary hover-text-cyan p-0" title="Modifica">
+                                            <i class="fas fa-pen small"></i>
+                                        </a>
+                                        <a href="{% url 'projects:material_delete' material.id %}"
+                                            class="btn btn-sm text-secondary hover-text-danger p-0" title="Elimina">
+                                            <i class="fas fa-trash small"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                                {% if material.notes %}
+                                <div class="mt-2 text-secondary small js-expandable"
+                                    style="margin-left: 40px; line-height: 1.4;">
+                                    {{ material.notes|linebreaksbr }}
+                                </div>
+                                {% endif %}
                             </div>
                             {% empty %}
                             <!-- Mock Data for Visual Fidelity if empty -->

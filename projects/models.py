@@ -95,6 +95,7 @@ class Material(models.Model):
     name = models.CharField(max_length=100)
     file = models.FileField(upload_to='materials/', blank=True, null=True)
     url = models.URLField(blank=True, null=True)
+    notes = models.TextField(blank=True, verbose_name="Note aggiuntive")
     icon_class = models.CharField(
         max_length=50, help_text="FontAwesome class (e.g., 'fa-file-pdf')"
     )

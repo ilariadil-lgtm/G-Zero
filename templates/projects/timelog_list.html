@@ -19,7 +19,8 @@
                     <tr class="text-secondary small text-uppercase letter-spacing-1">
                         <th class="border-0 ps-3 py-3 font-weight-bold">Data</th>
                         <th class="border-0 py-3 font-weight-bold">Attività Svolta</th>
-                        <th class="border-0 text-end pe-3 py-3 font-weight-bold">Durata (Ore)</th>
+                        <th class="border-0 text-end py-3 font-weight-bold">Durata (Ore)</th>
+                        <th class="border-0 text-center pe-3 py-3 font-weight-bold" style="width: 80px;">Azioni</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -43,13 +44,19 @@
                             </a>
                             {% endif %}
                         </td>
-                        <td class="pe-3 border-0 rounded-end text-end fw-bold text-cyan fs-5 py-3">
+                        <td class="border-0 text-end fw-bold text-cyan fs-5 py-3">
                             {{ log.hours }}h
+                        </td>
+                        <td class="pe-3 border-0 rounded-end text-center py-3">
+                            <a href="{% url 'projects:timelog_update' log.id %}"
+                                class="btn btn-sm btn-outline-secondary rounded-circle" title="Modifica">
+                                <i class="fas fa-pen"></i>
+                            </a>
                         </td>
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="3" class="text-center py-5 text-secondary border-0">
+                        <td colspan="4" class="text-center py-5 text-secondary border-0">
                             <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
                                 style="width: 64px; height: 64px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
                                 <i class="fas fa-history fs-2 opacity-50"></i>
